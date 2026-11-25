@@ -46,6 +46,12 @@
 	<string name="Last_Update_At">Last update at %1$s</string>						  
     <string name="Online_Since">Online since %1$s</string>
     <string name="Offline_Since">Offline since %1$s</string>
+    <string name="aiEnabled_Since">AI Enabled since %1$s</string>
+    <string name="aiDisabled_Since">AI Disabled since %1$s</string>
+    <string name="GPS_Required">You should update the GPS for this Gadget first</string>
+    <string name="Crop_Data_Required">You should update the crop data for this Gadget first</string>
+    <string name="Enable_AI">Are you sure you want to enable AI for this Gadget?</string>
+    <string name="Disable_AI">Are you sure you want to disable AI for this Gadget?</string>
     <string name="Activated_Since">Activated since %1$s</string>
     <string name="Deactivated_Since">Deactivated since %1$s</string>
     <string name="Terminated_Since">Terminated since %1$s</string>
@@ -90,6 +96,8 @@
     <string name="Inactive">Inactive</string>
     <string name="Online">Online</string>
     <string name="Offline">Offline</string>
+    <string name="aiEnabled">AI Enabled</string>
+    <string name="aiDisabled">AI Disabled</string>
     <string name="no_sites_message">You don’t have any sites yet.\nTap + to add one.</string>
     <string name="no_gadgets_message">You don’t have any gadgets yet.\nContact our representative to add gadgets.</string>
     <string name="Ok">OK</string>
