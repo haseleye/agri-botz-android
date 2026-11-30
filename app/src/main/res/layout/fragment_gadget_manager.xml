@@ -112,7 +112,7 @@
                                 app:title="@{@string/Water_Valve_Status}"
                                 app:subtitle='@{viewModel.valveStateText == "Open" ? @string/Valve_Open : @string/Valve_Closed}'
                                 app:checked="@{viewModel.isValveOpen}"
-                                app:enabledState="@{viewModel.canToggleValve &amp;&amp; viewModel.isOnline}"
+                                app:enabledState="@{viewModel.canToggleValve &amp;&amp; viewModel.isOnline &amp;&amp; !viewModel.isAiEnabled}"
                                 app:onCheckedChanged="@{viewModel::onValveToggleChanged}"
                                 app:updatedAt="@{viewModel.valveUpdatedAt}" />
 
@@ -126,7 +126,7 @@
                                 app:title="@{@string/Manual_Irrigation}"
                                 app:subtitle='@{viewModel.manualModeText == "On" ? @string/On : @string/Off}'
                                 app:checked="@{viewModel.isManualMode}"
-                                app:enabledState="@{viewModel.isManualModeEnabled}"
+                                app:enabledState="@{viewModel.isManualModeEnabled &amp;&amp; !viewModel.isAiEnabled}"
                                 app:onCheckedChanged="@{viewModel::onManualModeChangedListener}"
                                 app:updatedAt="@{viewModel.manualModeUpdatedAt}" />
 
@@ -139,6 +139,7 @@
                                 app:startIcon="@{@drawable/solenoidx_scheduler1}"
                                 app:title="@{@string/Water_Valve_Scheduler1}"
                                 app:schedule="@{viewModel.schedules[0]}"
+                                app:enabledState="@{!viewModel.isAiEnabled}"
                                 app:onEdit="@{() -> viewModel.onEditSchedule(0)}"
                                 app:onDelete="@{() -> viewModel.onDeleteSchedule(0)}" />
 
@@ -150,6 +151,7 @@
                                 app:startIcon="@{@drawable/solenoidx_scheduler2}"
                                 app:title="@{@string/Water_Valve_Scheduler2}"
                                 app:schedule="@{viewModel.schedules[1]}"
+                                app:enabledState="@{!viewModel.isAiEnabled}"
                                 app:onEdit="@{() -> viewModel.onEditSchedule(1)}"
                                 app:onDelete="@{() -> viewModel.onDeleteSchedule(1)}" />
 
@@ -161,6 +163,7 @@
                                 app:startIcon="@{@drawable/solenoidx_scheduler3}"
                                 app:title="@{@string/Water_Valve_Scheduler3}"
                                 app:schedule="@{viewModel.schedules[2]}"
+                                app:enabledState="@{!viewModel.isAiEnabled}"
                                 app:onEdit="@{() -> viewModel.onEditSchedule(2)}"
                                 app:onDelete="@{() -> viewModel.onDeleteSchedule(2)}" />
 
@@ -172,6 +175,7 @@
                                 app:startIcon="@{@drawable/solenoidx_scheduler4}"
                                 app:title="@{@string/Water_Valve_Scheduler4}"
                                 app:schedule="@{viewModel.schedules[3]}"
+                                app:enabledState="@{!viewModel.isAiEnabled}"
                                 app:onEdit="@{() -> viewModel.onEditSchedule(3)}"
                                 app:onDelete="@{() -> viewModel.onDeleteSchedule(3)}" />
 
@@ -183,6 +187,7 @@
                                 app:startIcon="@{@drawable/solenoidx_scheduler5}"
                                 app:title="@{@string/Water_Valve_Scheduler5}"
                                 app:schedule="@{viewModel.schedules[4]}"
+                                app:enabledState="@{!viewModel.isAiEnabled}"
                                 app:onEdit="@{() -> viewModel.onEditSchedule(4)}"
                                 app:onDelete="@{() -> viewModel.onDeleteSchedule(4)}" />
 
@@ -221,6 +226,7 @@
                                 app:startIcon="@{@drawable/solenoidx_scheduler1}"
                                 app:title="@{@string/Water_Valve_Scheduler1}"
                                 app:schedule="@{viewModel.sensorSchedules[0]}"
+                                app:enabledState="@{!viewModel.isAiEnabled}"
                                 app:hideDuration="@{true}"
                                 app:onEdit="@{() -> viewModel.onEditSensorSchedule(0)}"
                                 app:onDelete="@{() -> viewModel.onDeleteSensorSchedule(0)}" />
@@ -233,6 +239,7 @@
                                 app:startIcon="@{@drawable/solenoidx_scheduler2}"
                                 app:title="@{@string/Water_Valve_Scheduler2}"
                                 app:schedule="@{viewModel.sensorSchedules[1]}"
+                                app:enabledState="@{!viewModel.isAiEnabled}"
                                 app:hideDuration="@{true}"
                                 app:onEdit="@{() -> viewModel.onEditSensorSchedule(1)}"
                                 app:onDelete="@{() -> viewModel.onDeleteSensorSchedule(1)}" />
@@ -245,6 +252,7 @@
                                 app:startIcon="@{@drawable/solenoidx_scheduler3}"
                                 app:title="@{@string/Water_Valve_Scheduler3}"
                                 app:schedule="@{viewModel.sensorSchedules[2]}"
+                                app:enabledState="@{!viewModel.isAiEnabled}"
                                 app:hideDuration="@{true}"
                                 app:onEdit="@{() -> viewModel.onEditSensorSchedule(2)}"
                                 app:onDelete="@{() -> viewModel.onDeleteSensorSchedule(2)}" />
@@ -257,6 +265,7 @@
                                 app:startIcon="@{@drawable/solenoidx_scheduler4}"
                                 app:title="@{@string/Water_Valve_Scheduler4}"
                                 app:schedule="@{viewModel.sensorSchedules[3]}"
+                                app:enabledState="@{!viewModel.isAiEnabled}"
                                 app:hideDuration="@{true}"
                                 app:onEdit="@{() -> viewModel.onEditSensorSchedule(3)}"
                                 app:onDelete="@{() -> viewModel.onDeleteSensorSchedule(3)}" />
@@ -269,6 +278,7 @@
                                 app:startIcon="@{@drawable/solenoidx_scheduler5}"
                                 app:title="@{@string/Water_Valve_Scheduler5}"
                                 app:schedule="@{viewModel.sensorSchedules[4]}"
+                                app:enabledState="@{!viewModel.isAiEnabled}"
                                 app:hideDuration="@{true}"
                                 app:onEdit="@{() -> viewModel.onEditSensorSchedule(4)}"
                                 app:onDelete="@{() -> viewModel.onDeleteSensorSchedule(4)}" />

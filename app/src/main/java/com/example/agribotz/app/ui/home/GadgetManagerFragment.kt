@@ -9,6 +9,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.example.agribotz.R
+import com.example.agribotz.app.util.acknowledgeAction
 import com.example.agribotz.app.domain.ApiStatus
 import com.example.agribotz.app.util.PreferencesManager
 import com.example.agribotz.app.viewmodels.home.GadgetManagerViewModel
@@ -88,6 +89,7 @@ class GadgetManagerFragment : Fragment() {
         observeEditGmtResult()
         observeDeleteScheduleConfirmation()
         observeDeleteSensorScheduleConfirmation()
+        observeAiToggle()
     }
 
     private fun observeApiStatus() {
@@ -323,6 +325,39 @@ class GadgetManagerFragment : Fragment() {
             viewLifecycleOwner
         ) { _, _ ->
             viewModel.onLoad()
+        }
+    }
+
+    private fun observeAiToggle() {
+        viewModel.aiToggledSilently.observe(viewLifecycleOwner) { toggled ->
+            if (toggled == true) {
+                requireContext().acknowledgeAction()
+                viewModel.onAiToggledSilentlyHandled()
+            }
+        }
+        viewModel.showAiRequirement.observe(viewLifecycleOwner) { resId ->
+            resId?.let {
+                AlertDialog.Builder(requireContext())
+                    .setMessage(getString(it))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+
+                viewModel.onAiRequirementShown()
+            }
+        }
+
+        viewModel.confirmAiToggle.observe(viewLifecycleOwner) { gadget ->
+            gadget?.let {
+                AlertDialog.Builder(requireContext())
+                    .setMessage(getString(if (it.isAiEnabled) R.string.Disable_AI else R.string.Enable_AI))
+                    .setPositiveButton(R.string.Yes) { _, _ ->
+                        viewModel.onAiToggleConfirmed()
+                    }
+                    .setNegativeButton(R.string.No, null)
+                    .show()
+
+                viewModel.onAiConfirmationShown()
+            }
         }
     }
 

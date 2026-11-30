@@ -8,6 +8,7 @@ import com.example.agribotz.app.domain.ApiResult
 import com.example.agribotz.app.domain.ApiStatus
 import com.example.agribotz.app.domain.Crop
 import com.example.agribotz.app.domain.SetLocationNav
+import com.example.agribotz.app.domain.VariableValue
 import com.example.agribotz.app.domain.Variable
 import com.example.agribotz.app.network.GadgetVariableEventsClient
 import com.example.agribotz.app.network.VariableUpdateEvent
@@ -15,6 +16,10 @@ import com.example.agribotz.app.repository.Repository
 import com.example.agribotz.app.ui.home.GadgetCardUi
 import com.example.agribotz.app.util.PreferencesManager
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 class SiteDetailsViewModel(
     private val repository: Repository,
@@ -54,6 +59,16 @@ class SiteDetailsViewModel(
 
     private val _navigateToSetLocation = MutableLiveData<SetLocationNav?>()
     val navigateToSetLocation: LiveData<SetLocationNav?> = _navigateToSetLocation
+
+    private val _showAiRequirement = MutableLiveData<Int?>()
+    val showAiRequirement: LiveData<Int?> = _showAiRequirement
+
+    // Fires after the AI is toggled by a long press, which has no confirmation message
+    private val _aiToggledSilently = MutableLiveData<Boolean?>()
+    val aiToggledSilently: LiveData<Boolean?> = _aiToggledSilently
+
+    private val _confirmAiToggle = MutableLiveData<GadgetCardUi?>()
+    val confirmAiToggle: LiveData<GadgetCardUi?> = _confirmAiToggle
 
     private val _isFilterActive = MutableLiveData(false)
     val isFilterActive: LiveData<Boolean> = _isFilterActive
@@ -111,6 +126,10 @@ class SiteDetailsViewModel(
                                 .firstOrNull { it is Variable.IntegerVar && it.name == "batteryLevel" }
                                     as Variable.IntegerVar?
 
+                            val aiEnabledVar = gadget.variables
+                                .firstOrNull { it is Variable.BooleanVar && it.name == "isAiEnabled" }
+                                    as Variable.BooleanVar?
+
                             isOnlineVar?._id?.let { listenedVariables[it] = gadget.id }
                             batteryVar?._id?.let { listenedVariables[it] = gadget.id }
 
@@ -155,7 +174,13 @@ class SiteDetailsViewModel(
 
                                 // Crop
                                 cropName = gadget.crop?.name?.takeIf { it.isNotBlank() },
-                                growthStage = gadget.crop?.growthStage
+                                growthStage = gadget.crop?.growthStage,
+
+                                // AI enablement
+                                isAiEnabled = aiEnabledVar?.value ?: false,
+                                aiEnabledAt = aiEnabledVar?.updatedAt,
+                                aiTimeAgo = aiEnabledVar?.timeAgo,
+                                aiVariableId = aiEnabledVar?._id
                             )
                         }
 
@@ -318,6 +343,140 @@ class SiteDetailsViewModel(
                 Log.e("SiteDetailsViewModel", "Updating gadget crop failed with exception", e)
             }
         }
+    }
+
+    fun onAiBadgeClicked(gadget: GadgetCardUi) {
+        checkAiToggle(gadget, skipConfirmation = false)
+    }
+
+    fun onAiBadgeLongPressed(gadget: GadgetCardUi): Boolean {
+        checkAiToggle(gadget, skipConfirmation = true)
+        return true
+    }
+
+    // The long press skips only the confirmation, never the GPS and the crop data checks
+    private fun checkAiToggle(gadget: GadgetCardUi, skipConfirmation: Boolean) {
+        when {
+            !gadget.hasGpsData -> _showAiRequirement.value = R.string.GPS_Required
+
+            !gadget.hasCropData -> _showAiRequirement.value = R.string.Crop_Data_Required
+
+            skipConfirmation -> onAiToggleConfirmed(gadget, silent = true)
+
+            else -> _confirmAiToggle.value = gadget
+        }
+    }
+
+    fun onAiRequirementShown() {
+        _showAiRequirement.value = null
+    }
+
+    fun onAiConfirmationShown() {
+        _confirmAiToggle.value = null
+    }
+
+    fun onAiToggleConfirmed(gadget: GadgetCardUi, silent: Boolean = false) {
+        val token = _token ?: return
+        val aiVariableId = gadget.aiVariableId ?: return
+        val enable = !gadget.isAiEnabled
+
+        viewModelScope.launch {
+            try {
+                _status.value = ApiStatus.LOADING
+
+                // The manual mode must be off before the AI gets enabled
+                if (enable) {
+                    when (val infoResult = repository.gadgetInfo(token, gadget.id)) {
+                        is ApiResult.Success -> {
+                            val manualVar = infoResult.data.message.gadgetInfo.variables
+                                .firstOrNull { it is Variable.BooleanVar && it.name == "solenoid1Manual" }
+                                    as Variable.BooleanVar?
+
+                            if (manualVar?.value == true) {
+                                when (val manualResult = repository.updateVariable(
+                                    token,
+                                    manualVar._id,
+                                    VariableValue.Bool(false)
+                                )) {
+                                    is ApiResult.Success -> Unit
+
+                                    is ApiResult.Error -> {
+                                        handleError(manualResult, "Switching manual mode off failed")
+                                        return@launch
+                                    }
+                                }
+                            }
+                        }
+
+                        is ApiResult.Error -> {
+                            handleError(infoResult, "Loading gadget failed")
+                            return@launch
+                        }
+                    }
+                }
+
+                when (val result = repository.updateVariable(token, aiVariableId, VariableValue.Bool(enable))) {
+                    is ApiResult.Success -> {
+                        val now = currentUtcTimestamp()
+
+                        // The variable is changed by the app itself, so its badge changes instantly
+                        allGadgets = allGadgets.map {
+                            if (it.id == gadget.id) {
+                                it.copy(isAiEnabled = enable, aiEnabledAt = now, aiTimeAgo = null)
+                            } else {
+                                it
+                            }
+                        }
+
+                        applyCurrentFilter()
+                        _status.value = ApiStatus.DONE
+
+                        if (silent) {
+                            _aiToggledSilently.value = true
+                        }
+                    }
+
+                    is ApiResult.Error -> {
+                        handleError(result, "Changing AI enablement failed")
+                    }
+                }
+            }
+            catch (e: Exception) {
+                _status.value = ApiStatus.DONE
+                _eventTransError.value = R.string.Error_Transaction_Failed
+                Log.e("SiteDetailsViewModel", "Changing AI enablement failed with exception", e)
+            }
+        }
+    }
+
+    fun onAiToggledSilentlyHandled() {
+        _aiToggledSilently.value = null
+    }
+
+    private fun handleError(result: ApiResult.Error, logMessage: String) {
+        Log.e("SiteDetailsViewModel", "$logMessage: ${result.devMessage}")
+
+        if (result.userMessageKey == R.string.Error_Internet_Connection) {
+            _status.value = ApiStatus.ERROR
+        }
+        else {
+            _status.value = ApiStatus.DONE
+        }
+
+        if (!result.userMessageString.isNullOrBlank()) {
+            _errorServerMessage.value = result.userMessageString
+            _errorServerMessageRes.value = null
+        }
+        else {
+            _errorServerMessageRes.value = result.userMessageKey
+            _errorServerMessage.value = null
+        }
+    }
+
+    private fun currentUtcTimestamp(): String {
+        val formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
+        formatter.timeZone = TimeZone.getTimeZone("UTC")
+        return formatter.format(Date())
     }
 
     fun onStatusIconClicked(@StringRes resId: Int?, date: String?) {

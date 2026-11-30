@@ -16,6 +16,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.agribotz.R
+import com.example.agribotz.app.util.acknowledgeAction
 import com.example.agribotz.app.repository.Repository
 import com.example.agribotz.app.util.PreferencesManager
 import com.example.agribotz.app.viewholders.home.SiteDetailsAdapter
@@ -264,6 +265,38 @@ class SiteDetailsFragment : Fragment() {
 
         viewModel.errorServerMessageRes.observe(viewLifecycleOwner) { res ->
             res?.let { Toast.makeText(requireContext(), getString(it), Toast.LENGTH_LONG).show() }
+        }
+
+        viewModel.showAiRequirement.observe(viewLifecycleOwner) { resId ->
+            resId?.let {
+                AlertDialog.Builder(requireContext())
+                    .setMessage(getString(it))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+
+                viewModel.onAiRequirementShown()
+            }
+        }
+
+        viewModel.confirmAiToggle.observe(viewLifecycleOwner) { gadget ->
+            gadget?.let {
+                AlertDialog.Builder(requireContext())
+                    .setMessage(getString(if (it.isAiEnabled) R.string.Disable_AI else R.string.Enable_AI))
+                    .setPositiveButton(R.string.Yes) { _, _ ->
+                        viewModel.onAiToggleConfirmed(it)
+                    }
+                    .setNegativeButton(R.string.No, null)
+                    .show()
+
+                viewModel.onAiConfirmationShown()
+            }
+        }
+
+        viewModel.aiToggledSilently.observe(viewLifecycleOwner) { toggled ->
+            if (toggled == true) {
+                requireContext().acknowledgeAction()
+                viewModel.onAiToggledSilentlyHandled()
+            }
         }
 
         viewModel.navigateToGadget.observe(viewLifecycleOwner) { gadgetId ->

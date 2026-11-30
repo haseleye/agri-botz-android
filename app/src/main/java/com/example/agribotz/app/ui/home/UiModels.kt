@@ -93,7 +93,11 @@ data class GadgetCardUi(
     val numberOfSensors: Int,
     val batteryLevel: Int? = null,
     val cropName: String? = null,
-    val growthStage: Int? = null
+    val growthStage: Int? = null,
+    val isAiEnabled: Boolean = false,
+    val aiEnabledAt: String? = null,
+    val aiTimeAgo: String? = null,
+    val aiVariableId: String? = null
 ) {
 
     // Falls back to Not_Set until the end-user updates the crop data
@@ -111,6 +115,27 @@ data class GadgetCardUi(
 
     val canOpenMap: Boolean
         get() = hasGps && gps != null
+
+    // Both coordinates must be defined before the AI can be enabled/disabled
+    val hasGpsData: Boolean
+        get() = gps?.lat != null && gps.long != null
+
+    // Both crop data variables must be defined before the AI can be enabled/disabled
+    val hasCropData: Boolean
+        get() = !cropName.isNullOrBlank() && growthStage != null
+
+    // The AI badge appears with the other badges, except for a terminated gadget
+    val showAiState: Boolean
+        get() = !isTerminated
+
+    val aiEnabledAtFormatted: String?
+        get() = aiEnabledAt?.toDisplayDate()
+
+    val aiResId: Int
+        get() = if (isAiEnabled) R.string.aiEnabled_Since else R.string.aiDisabled_Since
+
+    val aiDate: String?
+        get() = aiEnabledAtFormatted
 
     val hasValidBatteryLevel: Boolean
         get() = batteryLevel != null && batteryLevel in 0..100

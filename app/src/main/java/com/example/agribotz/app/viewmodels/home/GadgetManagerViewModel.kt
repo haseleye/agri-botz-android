@@ -68,6 +68,9 @@ class GadgetManagerViewModel(
 
     val isOnline: LiveData<Boolean> = _gadgetHeader.map { it?.isOnline == true }
 
+    // When the AI is enabled, the valve, manual mode and all schedules can only be viewed
+    val isAiEnabled: LiveData<Boolean> = _gadgetHeader.map { it?.isAiEnabled == true }
+
     private val _timeTick = MutableLiveData(System.currentTimeMillis())
     val timeTick: LiveData<Long> = _timeTick
 
@@ -86,6 +89,7 @@ class GadgetManagerViewModel(
     private var restartVar: Variable.BooleanVar? = null
     private var onlineStateVar: Variable.BooleanVar? = null
     private var batteryLevelVar: Variable.IntegerVar? = null
+    private var aiEnabledVar: Variable.BooleanVar? = null
 
     private val variableEventsClient = GadgetVariableEventsClient()
     private var shouldListenToVariableEvents = false
@@ -163,6 +167,16 @@ class GadgetManagerViewModel(
 
     private val _gmtText = MutableLiveData("GMT+00:00")
     val gmtText: LiveData<String> = _gmtText
+
+    private val _showAiRequirement = MutableLiveData<Int?>()
+    val showAiRequirement: LiveData<Int?> = _showAiRequirement
+
+    // Fires after the AI is toggled by a long press, which has no confirmation message
+    private val _aiToggledSilently = MutableLiveData<Boolean?>()
+    val aiToggledSilently: LiveData<Boolean?> = _aiToggledSilently
+
+    private val _confirmAiToggle = MutableLiveData<GadgetCardUi?>()
+    val confirmAiToggle: LiveData<GadgetCardUi?> = _confirmAiToggle
 
     private val _openRenameDialog = MutableLiveData<GadgetCardUi?>()
     val openRenameDialog: LiveData<GadgetCardUi?> = _openRenameDialog
@@ -370,6 +384,11 @@ class GadgetManagerViewModel(
 
         batteryLevelVar = batteryVar
 
+        val aiVar = gadget.variables
+            .firstOrNull { it is Variable.BooleanVar && it.name == "isAiEnabled" } as Variable.BooleanVar?
+
+        aiEnabledVar = aiVar
+
         val isOnline = isOnlineVar?.value ?: false
         val isActive = isActiveVar?.value ?: false
         val isTerminated = isTerminatedVar?.value ?: false
@@ -408,7 +427,13 @@ class GadgetManagerViewModel(
 
             // Crop
             cropName = gadget.crop?.name?.takeIf { it.isNotBlank() },
-            growthStage = gadget.crop?.growthStage
+            growthStage = gadget.crop?.growthStage,
+
+            // AI enablement
+            isAiEnabled = aiVar?.value ?: false,
+            aiEnabledAt = aiVar?.updatedAt,
+            aiTimeAgo = aiVar?.timeAgo,
+            aiVariableId = aiVar?._id
         )
     }
 
@@ -821,6 +846,95 @@ class GadgetManagerViewModel(
                 Log.e("GadgetManagerViewModel", "Updating gadget crop failed with exception", e)
             }
         }
+    }
+
+    fun onAiBadgeClicked(gadget: GadgetCardUi) {
+        checkAiToggle(gadget, skipConfirmation = false)
+    }
+
+    fun onAiBadgeLongPressed(gadget: GadgetCardUi): Boolean {
+        checkAiToggle(gadget, skipConfirmation = true)
+        return true
+    }
+
+    // The long press skips only the confirmation, never the GPS and the crop data checks
+    private fun checkAiToggle(gadget: GadgetCardUi, skipConfirmation: Boolean) {
+        when {
+            !gadget.hasGpsData -> _showAiRequirement.value = R.string.GPS_Required
+
+            !gadget.hasCropData -> _showAiRequirement.value = R.string.Crop_Data_Required
+
+            skipConfirmation -> updateAiEnabled(silent = true)
+
+            else -> _confirmAiToggle.value = gadget
+        }
+    }
+
+    fun onAiRequirementShown() {
+        _showAiRequirement.value = null
+    }
+
+    fun onAiConfirmationShown() {
+        _confirmAiToggle.value = null
+    }
+
+    fun onAiToggleConfirmed() {
+        updateAiEnabled()
+    }
+
+    fun onAiToggledSilentlyHandled() {
+        _aiToggledSilently.value = null
+    }
+
+    private fun updateAiEnabled(silent: Boolean = false) {
+        val aiVar = aiEnabledVar ?: return
+        val enable = _gadgetHeader.value?.isAiEnabled != true
+
+        fun applyAiEnabled() {
+            updateBoolean(
+                v = aiVar,
+                value = enable,
+                onSuccess = {
+                    // The variable is changed by the app itself, so its badge changes instantly
+                    val now = currentUtcTimestamp()
+
+                    aiEnabledVar = aiVar.copy(value = enable, updatedAt = now)
+
+                    _gadgetHeader.value = _gadgetHeader.value?.copy(
+                        isAiEnabled = enable,
+                        aiEnabledAt = now,
+                        aiTimeAgo = null
+                    )
+
+                    if (silent) {
+                        _aiToggledSilently.value = true
+                    }
+                }
+            )
+        }
+
+        // The manual mode must be off before the AI gets enabled
+        val manualVar = manualModeVar
+
+        if (enable && _isManualMode.value == true && manualVar != null) {
+            updateBoolean(
+                v = manualVar,
+                value = false,
+                onSuccess = {
+                    handleManualModeChangedSuccess(false) {
+                        applyAiEnabled()
+                    }
+                }
+            )
+        } else {
+            applyAiEnabled()
+        }
+    }
+
+    private fun currentUtcTimestamp(): String {
+        val formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
+        formatter.timeZone = TimeZone.getTimeZone("UTC")
+        return formatter.format(Date())
     }
 
     fun onGpsClicked(gadget: GadgetCardUi) {

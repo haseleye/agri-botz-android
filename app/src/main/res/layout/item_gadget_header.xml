@@ -263,6 +263,36 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
+                <!-- AI ENABLEMENT -->
+                <LinearLayout
+                    android:layout_width="80dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    app:visibleIf="@{gadget.showAiState}"
+                    tools:ignore="UseCompoundDrawables">
+
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:contentDescription="@{gadget.isAiEnabled ? @string/aiEnabled : @string/aiDisabled}"
+                        android:focusable="true"
+                        android:onClick="@{() -> viewModel.onAiBadgeClicked(gadget)}"
+                        android:onLongClick="@{() -> viewModel.onAiBadgeLongPressed(gadget)}"
+                        android:src="@{gadget.isAiEnabled ? @drawable/badge_ai_enabled : @drawable/badge_ai_disabled}"
+                        android:tooltipText="@{gadget.aiDate != null ? context.getString(gadget.aiResId, gadget.aiDate) : null}"
+                        tools:ignore="UnusedAttribute" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@{TimeAgoLocalizer.localize(context, gadget.isAiEnabled ? @string/aiEnabled : @string/aiDisabled, gadget.aiEnabledAt, gadget.aiTimeAgo, viewModel.timeTick)}"
+                        android:textAlignment="center"
+                        android:textColor="@color/colorOnBackground"
+                        android:textSize="12sp" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- Valves / Sensors -->

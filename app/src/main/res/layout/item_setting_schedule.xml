@@ -19,6 +19,10 @@
             type="ScheduleUi" />
 
         <variable
+            name="enabledState"
+            type="Boolean" />
+
+        <variable
             name="hideDuration"
             type="boolean" />
 
@@ -58,10 +62,10 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_marginTop="2dp"
-            android:clickable='@{schedule != null &amp;&amp; !schedule.showNotSetOnly}'
-            android:enabled='@{schedule != null &amp;&amp; !schedule.showNotSetOnly}'
-            android:focusable='@{schedule != null &amp;&amp; !schedule.showNotSetOnly}'
-            android:alpha='@{schedule != null &amp;&amp; !schedule.showNotSetOnly ? 1f : 0.35f}'
+            android:clickable='@{(enabledState == null || enabledState) &amp;&amp; schedule != null &amp;&amp; !schedule.showNotSetOnly}'
+            android:enabled='@{(enabledState == null || enabledState) &amp;&amp; schedule != null &amp;&amp; !schedule.showNotSetOnly}'
+            android:focusable='@{(enabledState == null || enabledState) &amp;&amp; schedule != null &amp;&amp; !schedule.showNotSetOnly}'
+            android:alpha='@{(enabledState == null || enabledState) &amp;&amp; schedule != null &amp;&amp; !schedule.showNotSetOnly ? 1f : 0.35f}'
             android:contentDescription="@string/Delete_Settings"
             android:onClick="@{onDelete}"
             android:src="@drawable/ic_delete"
@@ -74,9 +78,11 @@
             android:layout_height="24dp"
             android:layout_marginEnd="14dp"
             android:layout_marginTop="2dp"
-            android:clickable="true"
+            android:alpha='@{enabledState == null || enabledState ? 1f : 0.35f}'
+            android:clickable='@{enabledState == null || enabledState}'
             android:contentDescription="@string/Edit_Settings"
-            android:focusable="true"
+            android:enabled='@{enabledState == null || enabledState}'
+            android:focusable='@{enabledState == null || enabledState}'
             android:onClick="@{onEdit}"
             android:src="@drawable/ic_edit"
             app:layout_constraintEnd_toStartOf="@id/btnDelete"
