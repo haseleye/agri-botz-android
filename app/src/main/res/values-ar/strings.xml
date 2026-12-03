@@ -55,7 +55,13 @@
     <string name="EDIT_GADGET">تعديل البيانات</string>
     <string name="CROP_NAME">اسم المحصول</string>
     <string name="GROWTH_STAGE">مرحلة النمو</string>
+    <string name="Soil_Type">نوع التربة</string>
     <string name="UPDATE_CROP">تحديث المحصول</string>
+    <string name="Emitter_Type">نوع الموزع</string>
+    <string name="Flow_Rate">معدل التدفق (لتر/ساعة)</string>
+    <string name="Emitters_Count">عدد الموزعات</string>
+    <string name="Pipe_Size">قطر الماسورة</string>
+    <string name="Update_Irrigation">تحديث الري</string>
     <string name="Growth_Stage_0">البذور</string>
     <string name="Growth_Stage_1">الإنبات</string>
     <string name="Growth_Stage_2">تكوين الشتلات</string>
@@ -76,6 +82,7 @@
     <string name="aiDisabled_Since">الذكاء الإصطناعي غير مفعل منذ %1$s</string>
     <string name="GPS_Required">ينبغي عليك تحديث تحديد المواقع (GPS) لهذا الجهاز أولاً.</string>
     <string name="Crop_Data_Required">ينبغي عليك تحديث بيانات المحصول لهذا الجهاز أولاً.</string>
+    <string name="Irrigation_Data_Required">ينبغي عليك تحديث بيانات الري لهذا الجهاز أولاً.</string>
     <string name="Enable_AI">هل أنت متأكد من رغبتك في تفعيل الذكاء الاصطناعي لهذا الجهاز؟</string>
     <string name="Disable_AI">هل أنت متأكد من رغبتك في تعطيل الذكاء الاصطناعي لهذا الجهاز؟</string>
     <string name="Inactive">تم الإيقاف</string>

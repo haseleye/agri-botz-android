@@ -50,6 +50,7 @@
     <string name="aiDisabled_Since">AI Disabled since %1$s</string>
     <string name="GPS_Required">You should update the GPS for this Gadget first</string>
     <string name="Crop_Data_Required">You should update the crop data for this Gadget first</string>
+    <string name="Irrigation_Data_Required">You should update the irrigation data for this Gadget first</string>
     <string name="Enable_AI">Are you sure you want to enable AI for this Gadget?</string>
     <string name="Disable_AI">Are you sure you want to disable AI for this Gadget?</string>
     <string name="Activated_Since">Activated since %1$s</string>
@@ -68,7 +69,13 @@
     <string name="EDIT_GADGET">Edit Gadget</string>
     <string name="CROP_NAME">Crop Name</string>
     <string name="GROWTH_STAGE">Growth Stage</string>
+    <string name="Soil_Type">Soil Type</string>
     <string name="UPDATE_CROP">Update Crop</string>
+    <string name="Emitter_Type">Emitter Type</string>
+    <string name="Flow_Rate">Flow Rate (L/h)</string>
+    <string name="Emitters_Count">Emitters Count</string>
+    <string name="Pipe_Size">Pipe Size</string>
+    <string name="Update_Irrigation">Update Irrigation</string>
     <string name="Growth_Stage_0">Seed / Dormancy</string>
     <string name="Growth_Stage_1">Germination and Sprouting</string>
     <string name="Growth_Stage_2">Seedling Establishment</string>
